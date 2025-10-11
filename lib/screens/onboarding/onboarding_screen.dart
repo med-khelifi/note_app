@@ -54,7 +54,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       StringsManager.onboardingScreenSubtitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: ColorsManager.lightGrayColor,
+                        color: ColorsManager.lightGreyColor,
                         fontFamily: FontsNamesManager.roboto,
                         fontSize: 16.sp,
                       ),

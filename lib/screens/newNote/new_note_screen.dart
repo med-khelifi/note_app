@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:note/controllers/new_note_screen_controller.dart';
@@ -14,10 +15,12 @@ class NewNoteScreen extends StatefulWidget {
 
 class _NewNoteScreenState extends State<NewNoteScreen> {
   late NewNoteScreenController _controller;
+
   @override
-  void initState() {
-    super.initState();
-    _controller = NewNoteScreenController(context);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    OpenMode mode = ModalRoute.of(context)?.settings.arguments as OpenMode;
+    _controller = NewNoteScreenController(context, mode);
   }
 
   @override
@@ -47,13 +50,72 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
             ),
           ),
         ),
-      ),
-      body: Column(
-        children: [
-          TextField(
-            decoration: InputDecoration(hintText: "Title", border: null),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: MaterialButton(
+              padding: EdgeInsets.all(10),
+              onPressed: _controller.onCheckIconPressed,
+              color: ColorsManager.mainGreenColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadiusGeometry.circular(12),
+              ),
+              minWidth: 36.w,
+              height: 36.h,
+              child: Icon(
+                CupertinoIcons.check_mark_circled,
+                color: ColorsManager.whiteColor,
+              ),
+            ),
           ),
         ],
+      ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        child: Form(
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _controller.titleTextEditingController,
+                maxLines: 1,
+                style: TextStyle(
+                  color: ColorsManager.blackColor,
+                  fontSize: 48.sp,
+                  fontFamily: FontsNamesManager.otama_ep,
+                ),
+                decoration: InputDecoration(
+                  hintText: StringsManager.kTitle,
+                  border: InputBorder.none,
+                  hintStyle: TextStyle(
+                    color: ColorsManager.lightGreyColor,
+                    fontSize: 48.sp,
+                    fontFamily: FontsNamesManager.otama_ep,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: TextFormField(
+                  controller: _controller.contentTextEditingController,
+                  maxLines: null,
+                  style: TextStyle(
+                    color: ColorsManager.blackColor,
+                    fontSize: 20.sp,
+                    fontFamily: FontsNamesManager.otama_ep,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: StringsManager.kTypeSomething,
+                    border: InputBorder.none,
+                    hintStyle: TextStyle(
+                      color: ColorsManager.lightGreyColor,
+                      fontSize: 20.sp,
+                      fontFamily: FontsNamesManager.otama_ep,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
