@@ -6,13 +6,11 @@ class HiveHelper<T> {
   HiveHelper({required this.boxName});
 
   Future<Box<T>> _openBox() async => await Hive.openBox<T>(boxName);
-  
 
-  Future<(bool isAdded,int id)> add({required T value}) async {
+  Future<void> add({required dynamic key, required T value}) async {
     var box = await _openBox();
-    int key = await box.add(value);
+    await box.put(key, value);
     await box.close();
-    return (key != 0,key);
   }
 
   Future<bool> update({required dynamic key, required T value}) async {
@@ -49,8 +47,6 @@ class HiveHelper<T> {
     return isDeleted;
   }
 }
-
-
 
 /*
 
