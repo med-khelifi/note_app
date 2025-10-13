@@ -8,9 +8,9 @@ import 'package:note/core/resources/strings/strings_manager.dart';
 class AlertBottomSheet {
   static void show(
     BuildContext context, {
-    required void Function() onClosePressed,
-    required void Function() onDeletePressed,
-    required void Function() onOkPressed,
+    required void Function(BuildContext context) onClosePressed,
+    required void Function(BuildContext context) onDeletePressed,
+    required void Function(BuildContext context) onOkPressed,
   }) {
     showModalBottomSheet(
       context: context,
@@ -69,7 +69,7 @@ class AlertBottomSheet {
                           backgroundColor: ColorsManager.moreLightGreyColor,
                           iconSize: 16.r,
                         ),
-                        onPressed: onClosePressed,
+                        onPressed:()=> onClosePressed(context),
                         icon: Icon(
                           Icons.close,
                           color: ColorsManager.lightGreyColor,
@@ -88,7 +88,7 @@ class AlertBottomSheet {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            onPressed: onOkPressed,
+                            onPressed:()=> onOkPressed(context),
                             icon: Icon(
                               CupertinoIcons.check_mark_circled,
                               color: ColorsManager.purpleColor,
@@ -110,7 +110,7 @@ class AlertBottomSheet {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            onPressed: onDeletePressed,
+                            onPressed:()=> onDeletePressed(context),
                             icon: Icon(
                               CupertinoIcons.delete,
                               color: ColorsManager.redColor,

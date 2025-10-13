@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:note/controllers/home_screen_controller.dart';
-import 'package:note/core/assets/assets_manager.dart';
 import 'package:note/core/assets/fonts_names_manager.dart';
+import 'package:note/core/models/note.dart';
 import 'package:note/core/resources/colors/colors_manager.dart';
 import 'package:note/core/resources/strings/strings_manager.dart';
+import 'package:note/screens/home/widgets/add_your_first_note_body.dart';
+import 'package:note/screens/home/widgets/notes_info_grid_view.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,7 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = HomeScreenController(context);
+    _controller = HomeScreenController();
   }
 
   @override
@@ -41,29 +43,49 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: MaterialButton(
         height: 70.h,
         minWidth: 70.w,
-        onPressed: _controller.onFloatingButtonClicked,
+        onPressed: () => _controller.onFloatingButtonClicked(context),
         color: ColorsManager.mainGreenColor,
         shape: CircleBorder(),
         child: Icon(Icons.add, color: ColorsManager.whiteColor, size: 40.r),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Spacer(flex: 2),
-            Image(image: AssetImage(AssetsManager.rafikiJPG)),
-            Text(
-              StringsManager.createUFstNote,
-              style: TextStyle(
-                color: ColorsManager.blackColor,
-                fontFamily: FontsNamesManager.otama_ep,
-                fontSize: 20.sp,
+      body: StreamBuilder<List<Note?>>(
+        stream: _controller.notesListStream,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          } else if (!snapshot.hasData) {
+            return Center(
+              child: Text(
+                "Error : No Data",
+                style: TextStyle(
+                  color: ColorsManager.mainGreenColor,
+                  fontFamily: FontsNamesManager.otama_ep,
+                  fontSize: 30.sp,
+                ),
               ),
-            ),
-            Spacer(flex: 3),
-          ],
-        ),
+            );
+          } else if (snapshot.hasError) {
+            return Center(
+              child: Text(
+                "Error : ${snapshot.error}",
+                style: TextStyle(
+                  color: ColorsManager.mainGreenColor,
+                  fontFamily: FontsNamesManager.otama_ep,
+                  fontSize: 30.sp,
+                ),
+              ),
+            );
+          } else if (snapshot.data!.isEmpty) {
+            return AddYourFirstNoteBody();
+          } else {
+            return NotesInfoGridView(
+              list: snapshot.data!,
+              onTap: _controller.onNoteTapped,
+              onDoneButtonTapped: _controller.onDoneButtonClicked, 
+              onLongPress: _controller.onNoteLongPressed,
+            );
+          }
+        },
       ),
     );
   }

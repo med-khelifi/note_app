@@ -36,7 +36,7 @@ class HiveHelper<T> {
     return vals;
   }
 
-  Future<bool> delete({required dynamic key}) async {
+  Future<bool> delete(int key ) async {
     var box = await _openBox();
     late bool isDeleted = false;
     if (box.containsKey(key)) {

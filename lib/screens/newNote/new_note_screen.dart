@@ -19,8 +19,11 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    OpenMode mode = ModalRoute.of(context)?.settings.arguments as OpenMode;
-    _controller = NewNoteScreenController(context, mode);
+    Map<String, dynamic> args =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
+    OpenMode mode = args["mode"];
+    int? noteKey = args["noteKey"];
+    _controller = NewNoteScreenController(mode, noteKey);
   }
 
   @override
@@ -31,7 +34,7 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
         leading: Padding(
           padding: EdgeInsets.only(left: 25.w),
           child: InkWell(
-            onTap: _controller.pop,
+            onTap: () => _controller.pop(context),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -55,16 +58,25 @@ class _NewNoteScreenState extends State<NewNoteScreen> {
             padding: const EdgeInsets.only(right: 8.0),
             child: MaterialButton(
               padding: EdgeInsets.all(10),
-              onPressed: _controller.onCheckIconPressed,
+              onPressed: () => _controller.onCheckIconPressed(context),
               color: ColorsManager.mainGreenColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadiusGeometry.circular(12),
               ),
               minWidth: 36.w,
               height: 36.h,
-              child: Icon(
-                CupertinoIcons.check_mark_circled,
-                color: ColorsManager.whiteColor,
+              child: StreamBuilder<bool>(
+                stream: _controller.noteStatusStream,
+                initialData: _controller.isAddNewMode,
+                builder: (context, snapshot) {
+                  final isAdd = snapshot.data ?? true;
+                  return Icon(
+                    isAdd
+                        ? CupertinoIcons.check_mark_circled
+                        : CupertinoIcons.pen,
+                    color: ColorsManager.whiteColor,
+                  );
+                },
               ),
             ),
           ),
